@@ -8,6 +8,25 @@ import chromedriver_autoinstaller
 
 chromedriver_autoinstaller.install()
 
+import requests
+
+def get_webpage_content(url, timeout=10):
+    """
+    读取网页内容
+    :param url: 网页地址
+    :param timeout: 超时时间，单位秒
+    :return: 网页内容字符串；失败时返回 None
+    """
+    try:
+        response = requests.get(url, timeout=timeout)
+        response.raise_for_status()  # 如果状态码不是 200，会抛出异常
+        response.encoding = response.apparent_encoding  # 自动识别编码，减少乱码
+        return response.text
+
+    except requests.exceptions.RequestException as e:
+        print("读取网页失败：", e)
+        return None
+    
 def is_base64(s: str) -> bool:
     """判断字符串是否是有效的 Base64 编码"""
     try:
