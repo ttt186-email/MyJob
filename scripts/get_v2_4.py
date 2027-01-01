@@ -360,17 +360,17 @@ def main():
     final_text2 = ""
 
     # 处理网页一
-    try:
-        result1 = process_page_1(page_one_url)
+    # try:
+    #     result1 = process_page_1(page_one_url)
 
-        if result1:
-            final_text1 = str(result1).strip()
-            print("✅ 网页一处理成功")
-        else:
-            print("⚠️ 网页一返回内容为空")
+    #     if result1:
+    #         final_text1 = str(result1).strip()
+    #         print("✅ 网页一处理成功")
+    #     else:
+    #         print("⚠️ 网页一返回内容为空")
 
-    except Exception as exc:
-        print("❌ 网页一处理失败:", exc)
+    # except Exception as exc:
+    #     print("❌ 网页一处理失败:", exc)
 
     # 处理网页二
     try:
