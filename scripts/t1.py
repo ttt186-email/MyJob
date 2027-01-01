@@ -15,34 +15,91 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.common.exceptions import TimeoutException
+
+from bs4 import BeautifulSoup
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+
+
 def create_driver():
+    """终极减负版：专门针对老电脑和复杂网页优化"""
     options = Options()
     options.add_argument("--headless")
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
 
-    # ================= 新增的提速防卡死绝招 =================
+    # ================= 终极减负参数（让老电脑起飞） =================
+    options.add_argument("--disable-extensions")             # 禁用所有扩展
+    options.add_argument("--disable-background-networking")  # 禁用后台网络请求
+    options.add_argument("--disable-sync")                   # 禁用账号同步
+    options.add_argument("--mute-audio")                     # 静音（防止音频脚本卡死）
+    options.add_argument("--disable-backgrounding-occluded-windows")
+    options.add_argument("--disable-renderer-backgrounding") # 防止渲染器在后台被降速
     
-    # 绝招 1：设置加载策略为 'eager'
-    # 意思是：只要网页的文字和结构出来了就不等了，不傻等图片和广告加载
+    # 核心策略：只要网页骨架(DOM)出来了就行，绝不傻等图片和广告
     options.page_load_strategy = 'eager'
 
-    # 绝招 2：禁用图片加载，大幅提升老电脑和慢网络的加载速度
+    # 彻底禁用图片加载，大幅降低 CPU 和内存占用
     prefs = {
-        "profile.managed_default_content_settings.images": 2, # 2 代表禁止加载图片
-        "profile.default_content_setting_values.notifications": 2 # 禁止弹窗通知
+        "profile.managed_default_content_settings.images": 2, 
+        "profile.default_content_setting_values.notifications": 2 
     }
     options.add_experimental_option("prefs", prefs)
-    
-    # ========================================================
+    # ================================================================
 
     driver = webdriver.Chrome(options=options)
     
-    # 把页面加载超时时间稍微拉长一点，比如 30 秒
-    driver.set_page_load_timeout(30)
+    # ⚠️ 关键：把超时时间拉长到 60 秒！防止它 8 秒就报错放弃
+    driver.set_page_load_timeout(60)
+    driver.set_script_timeout(60)
     
     return driver
+
+
+def fetch_html_with_selenium(url, wait_seconds=3):
+    """终极防弹衣版：就算浏览器喊超时，也要把内容抢救回来"""
+    driver = None
+
+    try:
+        driver = create_driver()
+
+        try:
+            # 尝试打开网页
+            driver.get(url)
+        except TimeoutException:
+            # 【防弹衣生效】：如果报了 timeout 错误，不要慌，也不要 return None！
+            # 因为设置了 eager 模式，我们要的文字大概率已经加载出来了。
+            print("⚠️ 网页加载超时（渲染器卡住了），正在强行抢救已加载的内容...")
+            pass  # 忽略超时错误，继续往下走
+            
+        except Exception as e:
+            # 如果是浏览器直接崩溃闪退等严重错误，才返回 None
+            print(f"❌ 浏览器发生严重崩溃: {e}")
+            return None
+
+        # 稍微等几秒，让 JS 再跑一会儿
+        time.sleep(wait_seconds)
+
+        # 强行获取当前已经渲染出来的网页源码
+        return driver.page_source
+
+    except Exception as e:
+        print("彻底读取网页失败:", e)
+        return None
+
+    finally:
+        if driver is not None:
+            try:
+                driver.quit()
+            except:
+                pass # 确保浏览器进程被彻底杀死
+            
 
 def fetch_html_with_requests(url, timeout=10):
     """
@@ -59,42 +116,7 @@ def fetch_html_with_requests(url, timeout=10):
         print("读取网页失败：", e)
         return None
     
-def fetch_html_with_selenium(url, wait_seconds=3):
-    """
-    使用 Selenium 获取网页 HTML 内容
-    适合动态网页，可以执行 JavaScript
-    """
-    options = Options()
-    options.add_argument("--headless")
-    options.add_argument("--disable-gpu")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
-
-    driver = None
-
-    try:
-        driver = webdriver.Chrome(options=options)
-        driver.set_page_load_timeout(20)
-
-        driver.get(url)
-        time.sleep(wait_seconds)
-
-        return driver.page_source
-
-    except Exception as e:
-        print("读取网页失败：", e)
-        return None
-
-    finally:
-        if driver is not None:
-            driver.quit()
             
-from bs4 import BeautifulSoup
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
-from bs4 import BeautifulSoup
 
 def extract_visible_text(html_content):
     """
@@ -307,11 +329,11 @@ def main():
     except Exception as exc:
         print("网页一处理失败:", exc)
 
-    # try:
-    #     href = process_page_2(page_two_url)
-    #     print("网页二提取到的 href:", href)
-    # except Exception as exc:
-    #     print("网页二处理失败:", exc)
+    try:
+        href = process_page_2(page_two_url)
+        print("网页二提取到的 href:", href)
+    except Exception as exc:
+        print("网页二处理失败:", exc)
 
 
 if __name__ == "__main__":
