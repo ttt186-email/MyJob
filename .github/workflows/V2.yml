@@ -3,7 +3,7 @@ name: Daily V2 Fetch
 
 on:
   schedule:
-    - cron: '0 2 * * *'  # 每天UTC时间2点执行（北京时间10点）
+    - cron: '0 0,8,16 * * *'  # 每天UTC时间2点执行（北京时间10点）
   workflow_dispatch:      # 允许手动触发
 
 permissions:
@@ -27,8 +27,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests selenium beautifulsoup4 chromedriver-autoinstaller
 
-      - name: Run get_v2_3.py
-        run: python scripts/get_v2_3.py
+      - name: Run get_v2_4.py
+        run: python scripts/get_v2_4.py
 
       - name: Ensure scripts/v2.txt exists and is not empty
         run: |
