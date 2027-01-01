@@ -252,7 +252,7 @@ def process_page_1(url):
     # =========================
     
     # 7. 将所有的字符串都拼接在一起
-    final_text = "".join(paragraph_list)
+    final_text = "\n".join(paragraph_list)
     # print("=== 拼接后的最终明文 ===")
     # print(final_text)
     
